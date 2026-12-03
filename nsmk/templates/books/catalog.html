@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="card-head">
+  <h1>Books</h1>
+  {% if g.user.role == 'admin' %}<a class="btn primary" href="{{ url_for('books.add') }}">+ Add book</a>{% endif %}
+</div>
+<form method="get" class="search">
+  <input name="q" value="{{ q }}" maxlength="100" placeholder="Search by title, author, ISBN or category">
+  <button class="btn" type="submit">Search</button>
+  {% if q %}<a class="btn" href="{{ url_for('books.catalog') }}">Clear</a>{% endif %}
+</form>
+<section class="card">
+  {% if books %}
+  <table>
+    <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Available</th><th></th></tr></thead>
+    <tbody>
+    {% for b in books %}
+      <tr>
+        <td><strong>{{ b.title }}</strong></td>
+        <td>{{ b.author }}</td>
+        <td>{{ b.category }}</td>
+        <td class="mono">{{ b.isbn or '—' }}</td>
+        <td><span class="badge {{ 'ok' if b.available > 0 else 'bad' }}">{{ b.available }} / {{ b.total_copies }}</span></td>
+        <td class="row-actions">
+          {% if g.user.role in ('teacher', 'student') %}
+            {% if b.id in mine %}
+              <span class="muted">You have this</span>
+            {% elif b.available > 0 %}
+              <form method="post" action="{{ url_for('books.borrow', book_id=b.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn small primary" type="submit">Borrow</button>
+              </form>
+            {% endif %}
+          {% elif g.user.role == 'admin' %}
+            <a class="btn small" href="{{ url_for('books.edit', book_id=b.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('books.delete', book_id=b.id) }}" data-confirm="Delete “{{ b.title }}”? This cannot be undone.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">{% if q %}No books match “{{ q }}”.{% else %}The catalogue is empty.{% endif %}</p>
+  {% endif %}
+  <div class="pager">
+    {% if page > 1 %}<a class="btn small" href="{{ url_for('books.catalog', q=q or None, page=page - 1) }}">← Previous</a>{% endif %}
+    {% if has_next %}<a class="btn small" href="{{ url_for('books.catalog', q=q or None, page=page + 1) }}">Next →</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

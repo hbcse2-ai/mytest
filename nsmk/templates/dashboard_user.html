@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My library{% endblock %}
+{% block content %}
+<h1>Welcome, {{ g.user.full_name }}</h1>
+{% if unpaid %}
+  <div class="flash flash-error">You have {{ unpaid|money }} in unpaid fines. Borrowing is blocked until they are paid at the library desk.</div>
+{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>Books I have borrowed</h2>
+    <a class="btn" href="{{ url_for('books.catalog') }}">Browse books</a>
+  </div>
+  {% if loans %}
+  <table>
+    <thead><tr><th>Title</th><th>Issued</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for l in loans %}
+      <tr>
+        <td><strong>{{ l.title }}</strong><br><span class="muted">{{ l.author }}</span></td>
+        <td>{{ l.issued_at|date }}</td>
+        <td>{{ l.due_at|date }}</td>
+        <td>{% if l.due_at < now %}<span class="badge bad">Overdue · fine so far {{ l.est_fine|money }}</span>{% else %}<span class="badge ok">On time</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('loans.return_book', loan_id=l.id) }}" data-confirm="Return “{{ l.title }}”?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn small" type="submit">Return</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">You have no books on loan.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>My fines</h2>
+  {% if fines %}
+  <table>
+    <thead><tr><th>Date</th><th>Reason</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for f in fines %}
+      <tr><td>{{ f.created_at|date }}</td><td>{{ f.reason }}</td><td>{{ f.amount_paise|money }}</td>
+          <td><span class="badge {{ 'bad' if f.status == 'unpaid' else 'ok' }}">{{ f.status }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No fines. 👍</p>{% endif %}
+</section>
+
+{% if history %}
+<section class="card">
+  <h2>Recently returned</h2>
+  <table>
+    <thead><tr><th>Title</th><th>Issued</th><th>Returned</th></tr></thead>
+    <tbody>
+    {% for l in history %}
+      <tr><td>{{ l.title }}</td><td>{{ l.issued_at|date }}</td><td>{{ l.returned_at|date }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

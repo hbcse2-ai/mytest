@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1>Library overview</h1>
+<div class="stats">
+  <div class="stat"><span class="num">{{ stats.books }}</span><span>titles ({{ stats.copies }} copies)</span></div>
+  <div class="stat"><span class="num">{{ stats.users }}</span><span>active members</span></div>
+  <div class="stat"><span class="num">{{ stats.loans }}</span><span>books on loan</span></div>
+  <div class="stat {% if stats.overdue %}warn{% endif %}"><span class="num">{{ stats.overdue }}</span><span>overdue</span></div>
+  <div class="stat"><span class="num">{{ stats.unpaid|money }}</span><span>unpaid fines</span></div>
+</div>
+<div class="actions">
+  <a class="btn primary" href="{{ url_for('admin.loans') }}">Issue or return a book</a>
+  <a class="btn" href="{{ url_for('books.add') }}">Add a book</a>
+  <a class="btn" href="{{ url_for('admin.new_user') }}">Add a teacher or student</a>
+  <a class="btn" href="{{ url_for('admin.fines') }}">Manage fines</a>
+</div>
+<section class="card">
+  <h2>Recent activity</h2>
+  {% if recent %}
+  <table>
+    <thead><tr><th>When (UTC)</th><th>By</th><th>Action</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for r in recent %}
+      <tr><td>{{ r.ts[:16]|replace('T', ' ') }}</td><td>{{ r.username or '—' }}</td><td>{{ r.action|replace('_', ' ') }}</td><td class="muted">{{ r.detail }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No activity yet.</p>{% endif %}
+</section>
+{% endblock %}

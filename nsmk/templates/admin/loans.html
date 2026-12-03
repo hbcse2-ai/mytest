@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Issue &amp; return{% endblock %}
+{% block content %}
+<h1>Issue &amp; return books</h1>
+<section class="card">
+  <h2>Issue a book</h2>
+  <form method="post" action="{{ url_for('admin.issue') }}" class="grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Borrower
+      <select name="user_id" required>
+        <option value="">Choose a teacher or student…</option>
+        {% for u in borrowers %}<option value="{{ u.id }}">{{ u.full_name }} ({{ u.username }}, {{ u.role }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Book
+      <select name="book_id" required>
+        <option value="">Choose an available book…</option>
+        {% for b in books %}<option value="{{ b.id }}">{{ b.title }} ({{ b.available }} available)</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn primary" type="submit">Issue book</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Books on loan ({{ loans|length }})</h2>
+  {% if loans %}
+  <table>
+    <thead><tr><th>Book</th><th>Borrower</th><th>Issued</th><th>Due</th><th></th></tr></thead>
+    <tbody>
+    {% for l in loans %}
+      <tr>
+        <td>{{ l.title }}</td>
+        <td>{{ l.full_name }} <span class="badge role-{{ l.role }}">{{ l.role }}</span></td>
+        <td>{{ l.issued_at|date }}</td>
+        <td>{{ l.due_at|date }} {% if l.due_at < now %}<span class="badge bad">overdue</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{{ url_for('loans.return_book', loan_id=l.id) }}" data-confirm="Mark “{{ l.title }}” as returned by {{ l.full_name }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn small" type="submit">Mark returned</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No books are on loan.</p>{% endif %}
+</section>
+{% endblock %}

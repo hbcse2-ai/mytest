@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add book' if mode == 'add' else 'Edit book' }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ 'Add a book' if mode == 'add' else 'Edit book' }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <input name="title" value="{{ book.get('title', '') }}" required maxlength="200"></label>
+    <label>Author <input name="author" value="{{ book.get('author', '') }}" required maxlength="200"></label>
+    <label>Category <input name="category" value="{{ book.get('category', '') }}" maxlength="100"></label>
+    <label>ISBN (optional) <input name="isbn" value="{{ book.get('isbn') or '' }}" maxlength="20" placeholder="978-…"></label>
+    <label>Number of copies <input name="copies" type="number" min="1" max="1000" value="{{ book.get('copies', 1) }}" required></label>
+    <div class="actions">
+      <button class="btn primary" type="submit">{{ 'Add book' if mode == 'add' else 'Save changes' }}</button>
+      <a class="btn" href="{{ url_for('books.catalog') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

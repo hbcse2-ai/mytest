@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="card-head">
+  <h1>Users</h1>
+  <a class="btn primary" href="{{ url_for('admin.new_user') }}">+ Add user</a>
+</div>
+<section class="card">
+  <table>
+    <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>On loan</th><th>Unpaid fines</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr class="{{ '' if u.is_active else 'dim' }}">
+        <td>{{ u.full_name }}</td>
+        <td class="mono">{{ u.username }}</td>
+        <td><span class="badge role-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ u.active_loans }}</td>
+        <td>{{ u.unpaid|money }}</td>
+        <td>{% if not u.is_active %}<span class="badge bad">inactive</span>{% elif u.must_change_password %}<span class="badge">temp password</span>{% else %}<span class="badge ok">active</span>{% endif %}</td>
+        <td class="row-actions">
+          {% if u.id != g.user.id %}
+          <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" data-confirm="{{ 'Deactivate' if u.is_active else 'Activate' }} {{ u.username }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn small" type="submit">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('admin.reset_password', user_id=u.id) }}" data-confirm="Reset the password for {{ u.username }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn small" type="submit">Reset password</button>
+          </form>
+          {% else %}<span class="muted">you</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

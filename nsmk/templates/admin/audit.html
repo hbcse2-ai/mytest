@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="muted">The 300 most recent security and library events: logins, lockouts, denied access and every change made by staff.</p>
+<section class="card">
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>User</th><th>IP</th><th>Event</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'warnrow' if r.action in ('login_failed', 'account_locked', 'access_denied', 'login_throttled') }}">
+        <td class="mono">{{ r.ts[:19]|replace('T', ' ') }}</td>
+        <td>{{ r.username or '—' }}</td>
+        <td class="mono">{{ r.ip or '' }}</td>
+        <td>{{ r.action|replace('_', ' ') }}</td>
+        <td class="muted">{{ r.detail }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NSMK Library{% endblock %} · NSMK Library</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('main.index') }}"><span class="logo">📚</span> NSMK Library</a>
+  {% if g.user %}
+  <nav>
+    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('books.catalog') }}">Books</a>
+    {% if g.user.role == 'admin' %}
+      <a href="{{ url_for('admin.loans') }}">Issue &amp; return</a>
+      <a href="{{ url_for('admin.users') }}">Users</a>
+      <a href="{{ url_for('admin.fines') }}">Fines</a>
+      <a href="{{ url_for('admin.audit_log') }}">Audit log</a>
+    {% endif %}
+  </nav>
+  <div class="who">
+    <span>{{ g.user.full_name }}</span>
+    <span class="badge role-{{ g.user.role }}">{{ g.user.role }}</span>
+    <a href="{{ url_for('auth.change_password') }}">Change password</a>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="linklike">Log out</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>NSMK Library · built with security in mind (OWASP Top 10)</footer>
+</body>
+</html>

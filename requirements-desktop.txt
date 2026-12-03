@@ -1,0 +1,14 @@
+# Desktop app dependencies (includes the web app's)
+-r requirements.txt
+bottle==0.13.5
+cffi==2.1.1
+cheroot==11.1.2
+clr_loader==0.3.1
+cryptography==51.0.0
+jaraco.functools==4.6.0
+more-itertools==11.2.1
+proxy_tools==0.1.0
+pycparser==3.12
+pythonnet==3.2.1
+pywebview==6.2.1
+typing_extensions==4.16.0

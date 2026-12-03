@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add user{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Add a user</h1>
+  <p class="muted">A one-time temporary password is generated. The user must change it at first login.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name <input name="full_name" value="{{ form.get('full_name', '') }}" required maxlength="100"></label>
+    <label>Username <input name="username" value="{{ form.get('username', '') }}" required maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}"></label>
+    <label>Role
+      <select name="role">
+        {% for r in ('student', 'teacher', 'admin') %}
+          <option value="{{ r }}" {% if form.get('role') == r %}selected{% endif %}>{{ r|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="actions">
+      <button class="btn primary" type="submit">Create user</button>
+      <a class="btn" href="{{ url_for('admin.users') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

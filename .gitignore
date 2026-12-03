@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime data: database and secret key never go into git
+instance/
+*.sqlite3
+*.db
+.env
+
+# Desktop build output (the .exe is published as a GitHub Release asset, not committed)
+build/
+dist/
+*.spec
